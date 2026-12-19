@@ -1,1 +1,1 @@
-# VideoCutterDownloader.
+# VideoCutterDownloader
