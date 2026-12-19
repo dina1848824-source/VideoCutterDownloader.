@@ -1,0 +1,38 @@
+
+name: Decompression et compilation APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+
+      - name: Decompresser le projet
+        run: |
+          unzip -o VideoCutterDownloader_GitHub_Project.zip -d ./projet
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Compiler APK
+        working-directory: projet/VideoCutterDownloader
+        run: |
+          gradle assembleDebug
+
+      - name: Recuperer APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mon-Application-APK
+          path: projet/VideoCutterDownloader/app/build/outputs/apk/debug/app-debug.apk
+          
