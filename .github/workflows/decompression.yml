@@ -25,10 +25,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Compiler APK
-        working-directory: projet/VideoCutterDownloader
+            - name: Compiler APK
         run: |
-          gradle assembleDebug -Pkotlin.jvm.target.validation.mode=warning
+          cat > /tmp/fix.gradle << 'EOF'
+          allprojects {
+            afterEvaluate {
+              if (it.extensions.findByName("android") != null) {
+                it.android.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
+                it.android.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+              }
+            }
+          }
+          EOF
+          gradle assembleDebug --init-script /tmp/fix.gradle
 
       - name: Recuperer APK
         uses: actions/upload-artifact@v4
